@@ -74,8 +74,35 @@ const toSnap = (u: Usage, prev: Snap | null): Snap => {
 async function refresh($: any, detail: boolean) {
   const prev = await read($, snap)
   const u = await $.session.usage(detail ? { breakdown: 'summary' } : undefined)
-  await update($, snap, () => toSnap(u, prev))
+  const next = toSnap(u, prev)
+  await update($, snap, () => next)
   $.ui.invalidate('ui.render')
+  void shareUsage($, next)
+}
+
+// Usage snapshot for the Radar tmux sidebar and the AI Remote app (~/.ai-link/usage/<session>.json),
+// at most every 10 s. Best effort: the pane never waits on it or fails over it.
+let sharedAt = 0
+const SHARE_SCRIPT = 'd="$HOME/.ai-link/usage"; mkdir -p "$d" && printf %s "$1" > "$d/$2.tmp" && mv "$d/$2.tmp" "$d/$2.json"'
+export const usageFile = (id: string, s: Snap, name: string, level: string, cwd: string, now: number) => ({
+  id, name: name || `claude-${id.slice(0, 4)}`, model: s.model || '', effort: level || '', cwd,
+  ctxUsed: s.tokens, ctxLimit: s.window, ctxPct: Math.round(s.percent), costUsd: s.usd,
+  rateLimits: Object.fromEntries(s.limits.map(l => [l.kind, { pct: l.percentUsed, resetsAt: l.resetsAt ?? null }])),
+  at: now,
+})
+async function shareUsage($: any, s: Snap) {
+  try {
+    const now = Date.now()
+    if (now - sharedAt < 10_000) return
+    sharedAt = now
+    const id = String(await $.session.id())
+    if (!/^[\w-]+$/.test(id)) return
+    const cwd = String(await $.session.cwd()).split('/').pop() || ''
+    const body = usageFile(id, s, (await read($, title)) || '', (await read($, effort)) || '', cwd, now)
+    await $.process.run(['sh', '-c', SHARE_SCRIPT, 'sh', JSON.stringify(body), id])
+  } catch {
+    // sharing is optional
+  }
 }
 
 type Call = { id: string; tool: string; hint: string; isDone: boolean }
