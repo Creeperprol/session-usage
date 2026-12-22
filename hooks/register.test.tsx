@@ -4,14 +4,14 @@ import { stand } from './kit'
 
 const PANE = { plugin: 'session-usage', component: 'Pane', requestId: 'usage-bar', props: { bodyColumns: 30 } } as const
 
-test('auto-opens the pane at session start by default', async ($, on) => {
+test('auto-opens the pane at session start when autoOpen is on', { options: { autoOpen: true } }, async ($, on) => {
   const opened: string[] = []
   stand(on, [], new Map(), true, opened)
   await $.session.start({ source: 'startup', cwd: '/tmp' } as any)
   expect(opened).toContain('usage-bar')
 })
 
-test('does not auto-open when autoOpen is off', { options: { autoOpen: false } }, async ($, on) => {
+test('does not auto-open by default', async ($, on) => {
   const opened: string[] = []
   stand(on, [], new Map(), true, opened)
   await $.session.start({ source: 'startup', cwd: '/tmp' } as any)
@@ -59,7 +59,7 @@ test('pane shows the reasoning effort from the prompt', async ($, on) => {
   expect(await ui.find({ text: 'high' })).toBeDefined()
 })
 
-test('the first prompt opens the usage pane again so a narrow terminal seats it', async ($, on) => {
+test('the first prompt opens the usage pane again so a narrow terminal seats it', { options: { autoOpen: true } }, async ($, on) => {
   const opened: string[] = []
   stand(on, [], new Map(), true, opened)
   await $.session.start({ source: 'startup', cwd: '/tmp' } as any)
@@ -69,7 +69,7 @@ test('the first prompt opens the usage pane again so a narrow terminal seats it'
   expect(opened.filter(id => id === 'usage-bar').length).toBe(atStart + 1)
 })
 
-test('the first prompt does not open the usage pane when auto open is off', { options: { autoOpen: false } }, async ($, on) => {
+test('the first prompt does not open the usage pane by default', async ($, on) => {
   const opened: string[] = []
   stand(on, [], new Map(), true, opened)
   await $.session.start({ source: 'startup', cwd: '/tmp' } as any)

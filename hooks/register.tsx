@@ -144,7 +144,7 @@ export const register: Register = (on, options) => {
   on('session.start', async ($, e, next) => {
     const r = await next(e)
     try {
-      await usageStart($, options.autoOpen !== false)
+      await usageStart($, options.autoOpen === true)
     } catch {
       // the pane is a convenience; never block a session start over it
     }
@@ -188,7 +188,7 @@ export const register: Register = (on, options) => {
     turns += 1
     // A pane the mod opens on its own waits below 144 columns; one opened in answer to the
     // person's prompt is seated from 110. So ask once, on their first prompt.
-    if (!askedOnce && options.autoOpen !== false) {
+    if (!askedOnce && options.autoOpen === true) {
       askedOnce = true
       try {
         await $.ui.open({ id: USAGE_PANE, title: 'Usage' })

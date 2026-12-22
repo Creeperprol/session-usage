@@ -1,6 +1,6 @@
 {
   "name": "session-usage",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "A usage side pane for Claude Code: context, rate limits, cost and recent tool calls",
   "types": "./types/index.d.ts",
   "userConfig": {
@@ -8,7 +8,7 @@
       "type": "boolean",
       "title": "Auto open",
       "description": "Open the usage pane automatically when a session starts",
-      "default": true
+      "default": false
     }
   }
 }
